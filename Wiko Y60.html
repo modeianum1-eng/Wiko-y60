@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wiko Y60 — Performance Essentielle</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --blue: #1a6cf5;
+    --blue-dark: #0a3fa8;
+    --white: #ffffff;
+    --off: #f5f6f8;
+    --gray: #7a8ba8;
+    --dark: #0a0e18;
+    --dark-2: #111827;
+    --line: rgba(255,255,255,0.07);
+    --gold: #c9a87a;
+    --gold-light: #e8cfa0;
+    --gold-dark: #8a6a40;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--dark);
+    color: var(--white);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  #cursor {
+    position: fixed; width: 10px; height: 10px;
+    background: var(--white); border-radius: 50%;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: width 0.18s, height 0.18s, background 0.18s, opacity 0.18s;
+    mix-blend-mode: difference;
+  }
+  #cursor.hover { width: 36px; height: 36px; }
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 1.4rem 4rem;
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid var(--line);
+    background: rgba(10,14,24,0.92);
+    backdrop-filter: blur(12px);
+  }
+  .nav-logo { font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; letter-spacing: 0.12em; color: var(--white); }
+  .nav-logo span { color: var(--gold); }
+  .nav-links { display: flex; gap: 3rem; list-style: none; }
+  .nav-links a { font-size: 0.75rem; color: var(--gray); text-decoration: none; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 400; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--white); }
+  .nav-cta { background: var(--gold); color: #2a1a00; border: none; padding: 0.55rem 1.6rem; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; font-family: 'Inter', sans-serif; cursor: none; font-weight: 500; transition: background 0.2s; }
+  .nav-cta:hover { background: var(--gold-light); }
+
+  #hero {
+    position: relative; height: 100vh;
+    display: grid; grid-template-columns: 1fr 1fr; align-items: center;
+    padding: 0 4rem; overflow: hidden;
+    border-bottom: 1px solid var(--line);
+  }
+  #hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+  .hero-content { position: relative; z-index: 10; }
+  .hero-tag { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 2rem; opacity: 0; animation: fadeUp 0.9s 0.3s forwards; }
+  .hero-tag::before { content: ''; display: block; width: 20px; height: 1px; background: var(--gold); }
+  .hero-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(4rem, 7vw, 7rem); line-height: 0.95; letter-spacing: 0.03em; opacity: 0; animation: fadeUp 0.9s 0.5s forwards; }
+  .hero-title .accent { color: var(--gold); display: block; }
+  .hero-sub { font-size: 0.9rem; color: var(--gray); margin-top: 1.8rem; line-height: 1.75; max-width: 380px; font-weight: 300; opacity: 0; animation: fadeUp 0.9s 0.7s forwards; }
+  .hero-actions { display: flex; gap: 1rem; margin-top: 2.5rem; align-items: center; opacity: 0; animation: fadeUp 0.9s 0.9s forwards; }
+  .btn-primary { background: var(--gold); color: #2a1a00; border: none; padding: 0.75rem 2rem; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; font-family: 'Inter', sans-serif; cursor: none; font-weight: 500; transition: background 0.2s; }
+  .btn-primary:hover { background: var(--gold-light); }
+  .btn-ghost { background: transparent; color: var(--gray); border: 1px solid rgba(255,255,255,0.15); padding: 0.75rem 2rem; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; font-family: 'Inter', sans-serif; cursor: none; font-weight: 400; transition: border-color 0.2s, color 0.2s; }
+  .btn-ghost:hover { border-color: rgba(255,255,255,0.4); color: var(--white); }
+
+  .hero-right { position: relative; z-index: 10; display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; height: 100%; padding-bottom: 4rem; opacity: 0; animation: fadeUp 0.9s 1.1s forwards; }
+  .hero-price-label { font-size: 0.7rem; color: var(--gray); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 0.3rem; }
+  .hero-price-val { font-family: 'Bebas Neue', sans-serif; font-size: 5rem; line-height: 1; color: var(--white); letter-spacing: 0.02em; }
+  .hero-price-val span { color: var(--gold); font-size: 2.5rem; vertical-align: super; }
+  .hero-price-occasion { font-size: 0.72rem; color: var(--gold); letter-spacing: 0.12em; text-transform: uppercase; margin-top: 0.4rem; opacity: 0.75; }
+
+  .scroll-hint { position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--gray); font-size: 0.62rem; letter-spacing: 0.18em; text-transform: uppercase; z-index: 10; animation: scrollpulse 2.5s infinite; }
+  .scroll-line { width: 1px; height: 40px; background: linear-gradient(to bottom, var(--gray), transparent); }
+
+  .ticker { background: var(--gold-dark); overflow: hidden; padding: 0.6rem 0; white-space: nowrap; }
+  .ticker-inner { display: inline-flex; gap: 0; animation: ticker 30s linear infinite; }
+  .ticker-item { font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; font-weight: 500; padding: 0 3rem; color: rgba(255,255,255,0.9); }
+  .ticker-sep { font-size: 0.5rem; color: rgba(255,255,255,0.4); padding: 0; }
+
+  #specs { background: var(--off); color: var(--dark); padding: 7rem 4rem; }
+  .section-eyebrow { font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold-dark); margin-bottom: 0.8rem; font-weight: 500; }
+  .section-title { font-family: 'Bebas Neue', sans-serif; letter-spacing: 0.04em; font-size: clamp(2.5rem, 4.5vw, 4rem); line-height: 1; margin-bottom: 4rem; }
+  .specs-grid { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid rgba(0,0,0,0.1); }
+  .spec-item { padding: 2.5rem 2rem; border-right: 1px solid rgba(0,0,0,0.08); border-bottom: 1px solid rgba(0,0,0,0.08); position: relative; overflow: hidden; transition: background 0.3s; }
+  .spec-item:hover { background: rgba(201,168,122,0.07); }
+  .spec-item:nth-child(3n) { border-right: none; }
+  .spec-number { font-family: 'Bebas Neue', sans-serif; font-size: 3.2rem; line-height: 1; color: var(--dark); letter-spacing: 0.02em; }
+  .spec-unit { font-size: 1.4rem; color: var(--gold-dark); }
+  .spec-label { font-size: 0.78rem; color: #6b7a96; margin-top: 0.5rem; letter-spacing: 0.05em; font-weight: 400; }
+  .spec-accent { position: absolute; top: 0; left: 0; width: 2px; height: 0; background: var(--gold); transition: height 0.4s; }
+  .spec-item:hover .spec-accent { height: 100%; }
+
+  #display-section { background: var(--dark-2); padding: 7rem 4rem; display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; border-top: 1px solid var(--line); }
+  .display-text .section-title { color: var(--white); }
+  .display-list { list-style: none; margin-top: 2.5rem; border-top: 1px solid var(--line); }
+  .display-list li { display: flex; justify-content: space-between; align-items: baseline; padding: 1.1rem 0; border-bottom: 1px solid var(--line); font-size: 0.85rem; }
+  .dl-key { color: var(--gray); font-weight: 300; letter-spacing: 0.03em; }
+  .dl-val { color: var(--white); font-weight: 500; font-size: 0.9rem; }
+  .display-canvas-wrap { position: relative; min-height: 480px; display: flex; align-items: center; justify-content: center; }
+  #display-canvas { width: 100%; height: 480px; }
+
+  #colors-section { background: #ffffff; color: var(--dark); padding: 7rem 4rem; }
+  #colors-section .section-title { color: var(--dark); }
+  .colors-row { display: flex; gap: 0; margin-top: 3.5rem; border: 1px solid rgba(0,0,0,0.1); }
+  .color-block { flex: 1; height: 280px; position: relative; overflow: hidden; cursor: none; transition: flex 0.4s ease; }
+  .color-block:hover { flex: 2.5; }
+  .color-block-inner { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 1.5rem; }
+  .color-name { font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 500; opacity: 0; transform: translateY(8px); transition: opacity 0.3s, transform 0.3s; }
+  .color-block:hover .color-name { opacity: 1; transform: translateY(0); }
+
+  #sim-section { background: var(--dark); padding: 7rem 4rem; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start; }
+  .sim-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(2.5rem, 4vw, 4rem); line-height: 1; letter-spacing: 0.04em; margin-bottom: 1.2rem; }
+  .sim-desc { font-size: 0.9rem; color: var(--gray); font-weight: 300; line-height: 1.8; }
+  .sim-grid { display: flex; flex-direction: column; gap: 1px; background: var(--line); }
+  .sim-row { background: var(--dark-2); padding: 1.6rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+  .sim-row-left .sim-row-title { font-size: 0.85rem; font-weight: 500; margin-bottom: 0.25rem; }
+  .sim-row-left .sim-row-sub { font-size: 0.78rem; color: var(--gray); font-weight: 300; }
+  .sim-badge { font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); border: 1px solid rgba(201,168,122,0.4); padding: 0.25rem 0.7rem; font-weight: 500; white-space: nowrap; }
+
+  /* PRIX OCCASION */
+  #prix-section { background: var(--dark-2); padding: 5rem 4rem; border-top: 1px solid var(--line); }
+  .prix-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); margin-top: 3rem; }
+  .prix-card { background: var(--dark); padding: 2rem 1.5rem; position: relative; overflow: hidden; }
+  .prix-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--gold); transform: scaleX(0); transition: transform 0.3s; }
+  .prix-card:hover::before { transform: scaleX(1); }
+  .prix-etat { font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.8rem; font-weight: 500; }
+  .prix-montant { font-family: 'Bebas Neue', sans-serif; font-size: 3rem; color: var(--white); line-height: 1; }
+  .prix-montant sup { font-size: 1.3rem; vertical-align: super; color: var(--gold); }
+  .prix-desc { font-size: 0.78rem; color: var(--gray); margin-top: 0.7rem; line-height: 1.6; font-weight: 300; }
+
+  footer { background: var(--dark); padding: 2.5rem 4rem; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); }
+  .footer-logo { font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem; letter-spacing: 0.1em; }
+  .footer-logo span { color: var(--gold); }
+  .footer-mention { font-size: 0.72rem; color: var(--gray); letter-spacing: 0.06em; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes scrollpulse { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+  @keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.8s, transform 0.8s; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+
+<nav>
+  <div class="nav-logo">WI<span>KO</span></div>
+  <ul class="nav-links">
+    <li><a href="#specs">Spécifications</a></li>
+    <li><a href="#display-section">Affichage</a></li>
+    <li><a href="#colors-section">Coloris</a></li>
+    <li><a href="#prix-section">Prix</a></li>
+  </ul>
+  <button class="nav-cta">Commander</button>
+</nav>
+
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-content">
+    <div class="hero-tag">Nouveau modèle Y60</div>
+    <h1 class="hero-title">
+      Performance<br>
+      <span class="accent">Essentielle.</span>
+    </h1>
+    <p class="hero-sub">Conçu pour ceux qui exigent fiabilité et efficacité. Le Wiko Y60 concentre l'essentiel dans un format maîtrisé — finition Champagne Or.</p>
+    <div class="hero-actions">
+      <button class="btn-primary">Découvrir</button>
+      <button class="btn-ghost">Fiche technique</button>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-price-label">Prix neuf conseillé</div>
+    <div class="hero-price-val"><span>€</span>79</div>
+    <div class="hero-price-occasion">Occasion dès 15 €</div>
+  </div>
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    Défiler
+  </div>
+</section>
+
+<div class="ticker">
+  <div class="ticker-inner">
+    <span class="ticker-item">Écran 5,45" HD+</span><span class="ticker-sep">—</span>
+    <span class="ticker-item">Double SIM 4G</span><span class="ticker-sep">—</span>
+    <span class="ticker-item">Caméra 13 MP + Flash</span><span class="ticker-sep">—</span>
+    <span class="ticker-item">Batterie 2500 mAh</span><span class="ticker-sep">—</span>
+    <span class="ticker-item">Stockage 16 Go</span><span class="ticker-sep">—</span>
+    <span class="ticker-item">Android Go</span><span class="ticker-sep">—</span>
+    <span class="ticker-item">MicroSD extensible</span><span class="ticker-sep">—</span>
+    <span class="ticker-item">Finition Champagne Or</span><span class="ticker-sep">—</span>
+    <span class="ticker-item">Écran 5,45" HD+</span><span class="ticker-sep">—</span>
+    <span class="ticker-item">Double SIM 4G</span><span class="ticker-sep">—</span>
+    <span class="ticker-item">Caméra 13 MP + Flash</span><span class="ticker-sep">—</span>
+    <span class="ticker-item">Batterie 2500 mAh</span><span class="ticker-sep">—</span>
+    <span class="ticker-item">Stockage 16 Go</span><span class="ticker-sep">—</span>
+    <span class="ticker-item">Android Go</span><span class="ticker-sep">—</span>
+    <span class="ticker-item">MicroSD extensible</span><span class="ticker-sep">—</span>
+    <span class="ticker-item">Finition Champagne Or</span><span class="ticker-sep">—</span>
+  </div>
+</div>
+
+<section id="specs">
+  <div class="reveal">
+    <div class="section-eyebrow">Caractéristiques techniques</div>
+    <h2 class="section-title">Le nécessaire,<br>sans compromis.</h2>
+  </div>
+  <div class="specs-grid reveal">
+    <div class="spec-item"><div class="spec-accent"></div><div class="spec-number">5.45<span class="spec-unit">"</span></div><div class="spec-label">Écran IPS HD+ 18:9</div></div>
+    <div class="spec-item"><div class="spec-accent"></div><div class="spec-number">13<span class="spec-unit"> MP</span></div><div class="spec-label">Caméra + Flash LED</div></div>
+    <div class="spec-item"><div class="spec-accent"></div><div class="spec-number">2500<span class="spec-unit"> mAh</span></div><div class="spec-label">Autonomie journée complète</div></div>
+    <div class="spec-item"><div class="spec-accent"></div><div class="spec-number">4G<span class="spec-unit"> LTE</span></div><div class="spec-label">Connectivité haut débit</div></div>
+    <div class="spec-item"><div class="spec-accent"></div><div class="spec-number">16<span class="spec-unit"> Go</span></div><div class="spec-label">Stockage extensible MicroSD</div></div>
+    <div class="spec-item"><div class="spec-accent"></div><div class="spec-number">Go<span class="spec-unit"></span></div><div class="spec-label">Android optimisé Google</div></div>
+  </div>
+</section>
+
+<section id="display-section">
+  <div class="display-text reveal">
+    <div class="section-eyebrow">Affichage</div>
+    <h2 class="section-title">Grand écran,<br>grande clarté.</h2>
+    <ul class="display-list">
+      <li><span class="dl-key">Technologie</span><span class="dl-val">IPS LCD</span></li>
+      <li><span class="dl-key">Résolution</span><span class="dl-val">HD+ 1440 × 720 px</span></li>
+      <li><span class="dl-key">Format</span><span class="dl-val">18:9 immersif</span></li>
+      <li><span class="dl-key">Taille</span><span class="dl-val">5,45 pouces</span></li>
+      <li><span class="dl-key">Luminosité</span><span class="dl-val">Adaptée intérieur / extérieur</span></li>
+    </ul>
+  </div>
+  <div class="display-canvas-wrap reveal">
+    <canvas id="display-canvas"></canvas>
+  </div>
+</section>
+
+<section id="colors-section">
+  <div class="reveal">
+    <div class="section-eyebrow" style="color:#8a6a40">Coloris disponibles</div>
+    <h2 class="section-title">Cinq finitions.<br>Un seul standard.</h2>
+  </div>
+  <div class="colors-row reveal">
+    <div class="color-block" style="background:#14181f"><div class="color-block-inner"><div class="color-name" style="color:#6a7a94">Anthracite</div></div></div>
+    <div class="color-block" style="background:#1a3a8f"><div class="color-block-inner"><div class="color-name" style="color:rgba(255,255,255,0.7)">Bleu Minuit</div></div></div>
+    <div class="color-block" style="background:#c9a87a"><div class="color-block-inner"><div class="color-name" style="color:rgba(60,40,10,0.8)">Champagne Or</div></div></div>
+    <div class="color-block" style="background:#2a4520"><div class="color-block-inner"><div class="color-name" style="color:rgba(180,220,140,0.8)">Vert Forêt</div></div></div>
+    <div class="color-block" style="background:#8c1a1a"><div class="color-block-inner"><div class="color-name" style="color:rgba(255,180,160,0.8)">Rouge Cerise</div></div></div>
+  </div>
+</section>
+
+<section id="sim-section">
+  <div class="reveal">
+    <h2 class="sim-title">Double SIM.<br>Une seule vie.</h2>
+    <p class="sim-desc">Gérez vie professionnelle et personnelle sur un seul terminal. Fini les deux appareils dans la poche.</p>
+  </div>
+  <div class="sim-grid reveal">
+    <div class="sim-row"><div class="sim-row-left"><div class="sim-row-title">SIM 1 — Professionnel</div><div class="sim-row-sub">Votre numéro pro, toujours disponible et séparé.</div></div><div class="sim-badge">4G LTE</div></div>
+    <div class="sim-row"><div class="sim-row-left"><div class="sim-row-title">SIM 2 — Personnel</div><div class="sim-row-sub">Famille, proches — votre vie privée préservée.</div></div><div class="sim-badge">4G LTE</div></div>
+    <div class="sim-row"><div class="sim-row-left"><div class="sim-row-title">MicroSD jusqu'à 128 Go</div><div class="sim-row-sub">Photos, documents, médias — de la place pour l'essentiel.</div></div><div class="sim-badge">Extensible</div></div>
+  </div>
+</section>
+
+<section id="prix-section">
+  <div class="reveal">
+    <div class="section-eyebrow">Tarifs & disponibilité</div>
+    <h2 class="section-title" style="color:var(--white)">Neuf ou occasion,<br>le bon prix.</h2>
+  </div>
+  <div class="prix-grid reveal">
+    <div class="prix-card">
+      <div class="prix-etat">Neuf</div>
+      <div class="prix-montant"><sup>€</sup>79</div>
+      <div class="prix-desc">Prix conseillé en boutique. Garantie constructeur 2 ans incluse.</div>
+    </div>
+    <div class="prix-card">
+      <div class="prix-etat">Occasion — Bon état</div>
+      <div class="prix-montant"><sup>€</sup>25</div>
+      <div class="prix-desc">Légères traces d'usage, reconditionné. Testé et vérifié.</div>
+    </div>
+    <div class="prix-card">
+      <div class="prix-etat">Occasion — Très bon état</div>
+      <div class="prix-montant"><sup>€</sup>35</div>
+      <div class="prix-desc">Quasi-impeccable, reconditionné certifié. Garantie 6 mois.</div>
+    </div>
+    <div class="prix-card">
+      <div class="prix-etat">Occasion — Comme neuf</div>
+      <div class="prix-montant"><sup>€</sup>45</div>
+      <div class="prix-desc">Aucune trace visible, reconditionné premium. Garantie 12 mois.</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">WI<span>KO</span> Y60</div>
+  <div class="footer-mention">Wiko — Marque française fondée à Marseille</div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// CURSOR
+const cursor = document.getElementById('cursor');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+});
+document.querySelectorAll('button, a, .spec-item, .color-block, .sim-row, .prix-card').forEach(el => {
+  el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+  el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+});
+
+// REVEAL
+const observer = new IntersectionObserver(entries => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) setTimeout(() => e.target.classList.add('visible'), i * 100);
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(r => observer.observe(r));
+
+// ─── HERO 3D — Wiko Y60 Champagne Or fidèle à la photo ───────────────────────
+(function() {
+  const canvas = document.getElementById('hero-canvas');
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(42, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
+  camera.position.set(0, 0, 5.5);
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+  renderer.shadowMap.enabled = true;
+
+  // Lighting pour métal doré
+  scene.add(new THREE.AmbientLight(0xfff0d0, 0.6));
+  const keyLight = new THREE.DirectionalLight(0xfff5e0, 2.8);
+  keyLight.position.set(3, 4, 5); scene.add(keyLight);
+  const fillLight = new THREE.DirectionalLight(0xffe0a0, 1.2);
+  fillLight.position.set(-3, 2, 3); scene.add(fillLight);
+  const rimLight = new THREE.DirectionalLight(0xc9a87a, 1.8);
+  rimLight.position.set(-2, -3, -2); scene.add(rimLight);
+  const topLight = new THREE.PointLight(0xffffff, 1.5, 12);
+  topLight.position.set(0, 5, 4); scene.add(topLight);
+
+  const phoneGroup = new THREE.Group();
+  scene.add(phoneGroup);
+
+  // Matériaux fidèles à la photo (champagne/or)
+  const goldMat = new THREE.MeshPhysicalMaterial({
+    color: 0xc9a87a,
+    metalness: 0.72,
+    roughness: 0.22,
+    reflectivity: 1.0,
+    clearcoat: 0.3,
+    clearcoatRoughness: 0.1
+  });
+  const goldDarkMat = new THREE.MeshPhysicalMaterial({
+    color: 0xa07840,
+    metalness: 0.8,
+    roughness: 0.18,
+    reflectivity: 1.0
+  });
+
+  // Corps principal — format 18:9 arrondi
+  const bodyGeo = new THREE.BoxGeometry(1.08, 2.22, 0.11, 1, 1, 1);
+  const body = new THREE.Mesh(bodyGeo, goldMat);
+  phoneGroup.add(body);
+
+  // Tranche (bords légèrement plus foncés)
+  const frameGeo = new THREE.BoxGeometry(1.12, 2.26, 0.08);
+  const frame = new THREE.Mesh(frameGeo, goldDarkMat);
+  frame.position.z = -0.015;
+  phoneGroup.add(frame);
+
+  // Écran (blanc/lumineux comme sur la photo)
+  const screenMat = new THREE.MeshPhysicalMaterial({
+    color: 0xfafbff,
+    emissive: 0x88aaff,
+    emissiveIntensity: 0.08,
+    roughness: 0.05,
+    metalness: 0.05
+  });
+  const screenBorderMat = new THREE.MeshPhysicalMaterial({ color: 0x000000, metalness: 0.1, roughness: 0.5 });
+
+  // Cadre écran noir
+  const screenBorder = new THREE.Mesh(new THREE.BoxGeometry(1.0, 2.14, 0.01), screenBorderMat);
+  screenBorder.position.z = 0.056;
+  phoneGroup.add(screenBorder);
+
+  // Écran actif
+  const screenMesh = new THREE.Mesh(new THREE.BoxGeometry(0.94, 2.06, 0.005), screenMat);
+  screenMesh.position.z = 0.062;
+  phoneGroup.add(screenMesh);
+
+  // Encoche caméra frontale (petite barre en haut) — comme sur la photo
+  const notchMat = new THREE.MeshPhysicalMaterial({ color: 0x080808, roughness: 0.3 });
+  const notch = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.055, 0.004), notchMat);
+  notch.position.set(0, 1.04, 0.063);
+  phoneGroup.add(notch);
+
+  // Caméra frontale — petit cercle dans la barre
+  const fCamMat = new THREE.MeshPhysicalMaterial({ color: 0x050a12, metalness: 0.6, roughness: 0.3 });
+  const fCamDot = new THREE.Mesh(new THREE.CircleGeometry(0.018, 24), fCamMat);
+  fCamDot.position.set(0, 1.04, 0.067);
+  phoneGroup.add(fCamDot);
+
+  // Icônes écran simplifiées (clock area — blobs colorés)
+  const uiMat1 = new THREE.MeshBasicMaterial({ color: 0xff7070, transparent: true, opacity: 0.6 });
+  const uiMat2 = new THREE.MeshBasicMaterial({ color: 0xf5a0b0, transparent: true, opacity: 0.5 });
+  const blob1 = new THREE.Mesh(new THREE.CircleGeometry(0.28, 32), uiMat1);
+  blob1.position.set(-0.22, 0.38, 0.065);
+  phoneGroup.add(blob1);
+  const blob2 = new THREE.Mesh(new THREE.CircleGeometry(0.22, 32), uiMat2);
+  blob2.position.set(0.18, 0.2, 0.065);
+  phoneGroup.add(blob2);
+
+  // Heure (plan blanc/bleu clair)
+  const timeMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 });
+  const timeBg = new THREE.Mesh(new THREE.PlaneGeometry(0.48, 0.12), timeMat);
+  timeBg.position.set(0, 0.55, 0.067);
+  phoneGroup.add(timeBg);
+
+  // Barre de navigation (bas de l'écran)
+  const navBarMat = new THREE.MeshBasicMaterial({ color: 0xe8eaf0, transparent: true, opacity: 0.6 });
+  const navBar = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.06), navBarMat);
+  navBar.position.set(0, -0.9, 0.067);
+  phoneGroup.add(navBar);
+  // 3 petits boutons nav
+  for (let i = -1; i <= 1; i++) {
+    const btn = new THREE.Mesh(new THREE.CircleGeometry(0.018, 16), new THREE.MeshBasicMaterial({ color: 0x888888 }));
+    btn.position.set(i * 0.15, -0.9, 0.069);
+    phoneGroup.add(btn);
+  }
+
+  // ─── DOS DU TÉLÉPHONE — caméra double + flash ───
+  const backMat = new THREE.MeshPhysicalMaterial({
+    color: 0xb89060,
+    metalness: 0.75,
+    roughness: 0.2,
+    clearcoat: 0.2
+  });
+  const back = new THREE.Mesh(new THREE.BoxGeometry(1.08, 2.22, 0.005), backMat);
+  back.position.z = -0.058;
+  back.rotation.y = Math.PI;
+  phoneGroup.add(back);
+
+  // Module caméra arrière — coin supérieur gauche
+  const camModuleMat = new THREE.MeshPhysicalMaterial({ color: 0x201408, metalness: 0.5, roughness: 0.3 });
+  const camModule = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 0.018), camModuleMat);
+  camModule.position.set(-0.28, 0.82, -0.063);
+  phoneGroup.add(camModule);
+
+  // Objectif caméra principale
+  const lensMat = new THREE.MeshPhysicalMaterial({ color: 0x050810, metalness: 0.9, roughness: 0.05, clearcoat: 1 });
+  const lens = new THREE.Mesh(new THREE.CircleGeometry(0.06, 32), lensMat);
+  lens.position.set(-0.28, 0.85, -0.073);
+  lens.rotation.y = Math.PI;
+  phoneGroup.add(lens);
+
+  // Anneau objectif doré
+  const lensRingMat = new THREE.MeshPhysicalMaterial({ color: 0xd4a860, metalness: 0.9, roughness: 0.1 });
+  const lensRing = new THREE.Mesh(new THREE.RingGeometry(0.06, 0.072, 32), lensRingMat);
+  lensRing.position.set(-0.28, 0.85, -0.072);
+  lensRing.rotation.y = Math.PI;
+  phoneGroup.add(lensRing);
+
+  // Flash LED
+  const flashMat = new THREE.MeshPhysicalMaterial({ color: 0xfffbe0, emissive: 0xffee88, emissiveIntensity: 0.5, roughness: 0.1 });
+  const flash = new THREE.Mesh(new THREE.CircleGeometry(0.022, 16), flashMat);
+  flash.position.set(-0.28, 0.73, -0.073);
+  flash.rotation.y = Math.PI;
+  phoneGroup.add(flash);
+
+  // Logo WIKO (plan blanc bas du dos)
+  const logoMat = new THREE.MeshBasicMaterial({ color: 0xd4a860, transparent: true, opacity: 0.6 });
+  const logoPl = new THREE.Mesh(new THREE.PlaneGeometry(0.38, 0.04), logoMat);
+  logoPl.position.set(0, -0.1, -0.063);
+  logoPl.rotation.y = Math.PI;
+  phoneGroup.add(logoPl);
+
+  // Grille haut-parleur (bas du dos — rangée de points)
+  const spkMat = new THREE.MeshPhysicalMaterial({ color: 0x8a6030, metalness: 0.5, roughness: 0.4 });
+  for (let i = -3; i <= 3; i++) {
+    const dot = new THREE.Mesh(new THREE.CircleGeometry(0.012, 8), spkMat);
+    dot.position.set(i * 0.04, -0.84, -0.063);
+    dot.rotation.y = Math.PI;
+    phoneGroup.add(dot);
+  }
+
+  // Bouton volume (gauche)
+  const btnMat = new THREE.MeshPhysicalMaterial({ color: 0xa07030, metalness: 0.8, roughness: 0.15 });
+  const vol = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.22, 0.03), btnMat);
+  vol.position.set(-0.565, 0.35, 0);
+  phoneGroup.add(vol);
+
+  // Bouton power (droite)
+  const pwr = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.14, 0.03), btnMat);
+  pwr.position.set(0.565, 0.15, 0);
+  phoneGroup.add(pwr);
+
+  // Particules ambiantes
+  const pGeo = new THREE.BufferGeometry();
+  const pPos = new Float32Array(120 * 3);
+  for (let i = 0; i < 360; i++) pPos[i] = (Math.random() - 0.5) * 14;
+  pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+  scene.add(new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xc9a87a, size: 0.025, transparent: true, opacity: 0.3 })));
+
+  // Anneaux décoratifs
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0xc9a87a, transparent: true, opacity: 0.12 });
+  const ring1 = new THREE.Mesh(new THREE.TorusGeometry(2.0, 0.010, 16, 100), ringMat);
+  ring1.rotation.x = 1.0; scene.add(ring1);
+  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(2.8, 0.005, 16, 100), new THREE.MeshBasicMaterial({ color: 0xc9a87a, transparent: true, opacity: 0.06 }));
+  ring2.rotation.x = 0.6; ring2.rotation.y = 0.4; scene.add(ring2);
+
+  phoneGroup.position.set(1.6, 0, 0);
+  let mx = 0, my = 0;
+  document.addEventListener('mousemove', e => {
+    mx = (e.clientX / window.innerWidth - 0.5) * 2;
+    my = (e.clientY / window.innerHeight - 0.5) * 2;
+  });
+
+  let t = 0;
+  (function animate() {
+    requestAnimationFrame(animate); t += 0.011;
+    phoneGroup.position.y = Math.sin(t) * 0.08;
+    phoneGroup.rotation.y = -0.25 + mx * 0.28;
+    phoneGroup.rotation.x = my * 0.09;
+    phoneGroup.rotation.z = Math.sin(t * 0.4) * 0.015;
+    ring1.rotation.z += 0.002;
+    ring2.rotation.z -= 0.0012;
+    screenMat.emissiveIntensity = 0.06 + Math.sin(t * 1.3) * 0.03;
+    renderer.render(scene, camera);
+  })();
+
+  window.addEventListener('resize', () => {
+    camera.aspect = canvas.clientWidth / canvas.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+  });
+})();
+
+// ─── DISPLAY 3D — même fidélité champagne ───────────────────────────────────
+(function() {
+  const canvas = document.getElementById('display-canvas');
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(38, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
+  camera.position.set(0, 0, 4.8);
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+
+  scene.add(new THREE.AmbientLight(0xfff5e0, 0.7));
+  const l1 = new THREE.DirectionalLight(0xffe8b0, 2.5); l1.position.set(2,3,5); scene.add(l1);
+  const l2 = new THREE.PointLight(0xffffff, 1.2, 8); l2.position.set(-2,1,3); scene.add(l2);
+  const l3 = new THREE.DirectionalLight(0xc9a87a, 1.5); l3.position.set(-3,-2,-2); scene.add(l3);
+
+  const g = new THREE.Group(); scene.add(g);
+
+  const goldM = new THREE.MeshPhysicalMaterial({ color: 0xc9a87a, metalness: 0.72, roughness: 0.22, clearcoat: 0.3 });
+  g.add(new THREE.Mesh(new THREE.BoxGeometry(1.08, 2.22, 0.11), goldM));
+
+  const frameM = new THREE.MeshPhysicalMaterial({ color: 0xa07840, metalness: 0.8, roughness: 0.18 });
+  const fr = new THREE.Mesh(new THREE.BoxGeometry(1.12, 2.26, 0.07), frameM);
+  fr.position.z = -0.015; g.add(fr);
+
+  // Cadre noir écran
+  g.add(new THREE.Mesh(new THREE.BoxGeometry(1.0, 2.14, 0.01), new THREE.MeshPhysicalMaterial({ color: 0x000000, roughness: 0.5 }))).position.z = 0.056;
+
+  const sm = new THREE.MeshPhysicalMaterial({ color: 0xfafbff, emissive: 0x99bbff, emissiveIntensity: 0.12, roughness: 0.04 });
+  const sc = new THREE.Mesh(new THREE.BoxGeometry(0.94, 2.06, 0.005), sm);
+  sc.position.z = 0.062; g.add(sc);
+
+  // Notch
+  const nt = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.055, 0.004), new THREE.MeshPhysicalMaterial({ color: 0x080808, roughness: 0.3 }));
+  nt.position.set(0, 1.04, 0.065); g.add(nt);
+
+  // Blobs colorés écran
+  const b1 = new THREE.Mesh(new THREE.CircleGeometry(0.26, 32), new THREE.MeshBasicMaterial({ color: 0xff7070, transparent: true, opacity: 0.55 }));
+  b1.position.set(-0.2, 0.38, 0.068); g.add(b1);
+  const b2 = new THREE.Mesh(new THREE.CircleGeometry(0.2, 32), new THREE.MeshBasicMaterial({ color: 0xf5a0b0, transparent: true, opacity: 0.45 }));
+  b2.position.set(0.16, 0.22, 0.068); g.add(b2);
+
+  // Lignes UI
+  for (let i = 0; i < 4; i++) {
+    const l = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.38 + Math.random() * 0.25, 0.022),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35 })
+    );
+    l.position.set(-0.04 + Math.random() * 0.06, 0.5 - i * 0.22, 0.07);
+    g.add(l);
+  }
+
+  // Boutons nav bas
+  for (let i = -1; i <= 1; i++) {
+    const btn = new THREE.Mesh(new THREE.CircleGeometry(0.016, 16), new THREE.MeshBasicMaterial({ color: 0x888888 }));
+    btn.position.set(i * 0.14, -0.9, 0.07); g.add(btn);
+  }
+
+  // Bouton volume
+  const bm = new THREE.MeshPhysicalMaterial({ color: 0xa07030, metalness: 0.8, roughness: 0.15 });
+  const v = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.2, 0.03), bm);
+  v.position.set(-0.565, 0.3, 0); g.add(v);
+
+  let t = 0;
+  (function animate() {
+    requestAnimationFrame(animate); t += 0.007;
+    g.rotation.y = Math.sin(t) * 0.6;
+    g.rotation.x = Math.sin(t * 0.55) * 0.07;
+    g.position.y = Math.sin(t * 1.1) * 0.06;
+    sm.emissiveIntensity = 0.1 + Math.sin(t * 1.8) * 0.06;
+    renderer.render(scene, camera);
+  })();
+
+  window.addEventListener('resize', () => {
+    camera.aspect = canvas.clientWidth / canvas.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+  });
+})();
+</script>
+</body>
+</html>
